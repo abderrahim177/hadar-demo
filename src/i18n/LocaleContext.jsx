@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { strings } from './strings.js'
 import { topics } from './topics.js'
+import { accountStrings } from './accountStrings.js'
 
 const LocaleContext = createContext(null)
 const STORAGE_KEY = 'hadar-lang'
@@ -36,7 +37,7 @@ export function LocaleProvider({ children }) {
       lang,
       setLang,
       languages: LANGS,
-      t: strings[lang],
+      t: { ...strings[lang], ...accountStrings[lang] },
       topics: topics[lang],
       dir: lang === 'ar' ? 'rtl' : 'ltr',
     }),

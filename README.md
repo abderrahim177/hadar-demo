@@ -83,12 +83,68 @@ Moroccan Darija (Arabic script, RTL), English and French. The switcher translate
 UI and the topic library (30 topics per language, aligned by index); only the wordmark changes
 script instead of translating.
 
+## Accounts and the API
+
+The screen runs in two modes, decided at build time and at load time:
+
+- **Free mode** (what the GitHub Pages build is): no account, no server, the take
+  never leaves the browser. This is the mode the demo is shown in.
+- **Signed-in mode**: the same screen, plus an account, so a take is kept on the
+  server and can be played back from anywhere.
+
+The API base comes from `VITE_API_URL` (inlined at build time):
+
+| build | `VITE_API_URL` | behaviour |
+| --- | --- | --- |
+| `npm run dev`, `npm run build` | unset | `http://localhost:8000/api/v1` |
+| `npm run build:demo` (Pages) | empty | no API at all, no account UI, no network calls |
+| anything else | your URL | that API |
+
+When the API is set, the client probes `GET /health` once at load. If it answers,
+a quiet "sign in" link appears under the note; if it does not answer (or no API is
+configured), the screen is exactly the free demo: nothing about accounts is shown
+and nothing is requested.
+
+Signed in, the client:
+
+- registers or logs in, and asks for the four abilities it uses
+  (`topics:read`, `recordings:read`, `recordings:write`, `analysis:request`);
+- keeps the token in this browser only (`localStorage`, tied to the API base that
+  minted it, removed on sign out, revoked server-side on sign out);
+- spins the server's topic library for the current language, falling back to the
+  built-in list if that call fails;
+- uploads each finished take as multipart (`audio`, `language`, `duration_seconds`,
+  `topic_id`) and lists the newest takes under the mic;
+- plays a take back through the signed URL the API returns, and refreshes the list
+  when a URL has expired;
+- deletes through the same confirmation modal as the local take;
+- shows the analysis honestly: a score only when the API says `completed`, and
+  "analysis is not configured on this server" when the provider is missing.
+
+Nothing else was added: no dashboard, no settings page, no extra routes.
+
+### Running the API locally
+
+```bash
+git clone https://github.com/abderrahim177/hder-api.git
+cd hder-api && composer install
+cp .env.example .env && php artisan key:generate
+# SQLite is enough for a local run:
+#   DB_CONNECTION=sqlite, DB_DATABASE=/absolute/path/database/database.sqlite
+php artisan migrate --seed
+php artisan serve      # http://localhost:8000
+```
+
+Then `npm run dev` here and open the site: the sign-in link appears once the API
+answers. The API allows `http://localhost:5173` and the GitHub Pages origin in CORS.
+
 ## Run
 
 ```bash
 npm install
-npm run dev      # local dev
-npm run build    # production build into dist/
+npm run dev        # local dev
+npm run build      # production build into dist/
+npm run build:demo # the Pages build: free mode, no API
 ```
 
 Published from the `gh-pages` branch (Vite `base: '/hadar-demo/'`).

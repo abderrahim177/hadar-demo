@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocale } from '../i18n/LocaleContext.jsx'
+import { useAccount } from '../account/AccountContext.jsx'
 import { useRecorder } from '../hooks/useRecorder.js'
+import { useTakes } from '../hooks/useTakes.js'
+import { useTopics } from '../hooks/useTopics.js'
 import Header from '../components/Header.jsx'
 import GlowBackdrop from '../components/GlowBackdrop.jsx'
 import VoiceField from '../components/VoiceField.jsx'
@@ -10,22 +13,46 @@ import MicStage from '../components/MicStage.jsx'
 import PlaybackBar from '../components/PlaybackBar.jsx'
 import DemoNote from '../components/DemoNote.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import AccountSwitch from '../components/AccountSwitch.jsx'
+import AccountDialog from '../components/AccountDialog.jsx'
+import TakesList from '../components/TakesList.jsx'
 import { DottedRing, Grain } from '../components/HandDrawn.jsx'
 import { SpinIcon } from '../components/Icons.jsx'
 
 const SPIN_DELAYS = [70, 70, 70, 80, 85, 95, 105, 120, 135, 155, 175, 200, 230, 265, 305, 350, 400, 460]
 
+function uploadName(lang, ext) {
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')
+  return `hadar-${lang}-${stamp}.${ext || 'webm'}`
+}
+
 export default function HomePage() {
-  const { t, topics, lang } = useLocale()
+  const { t, topics: localTopics, lang } = useLocale()
+  const account = useAccount()
   const { status, error, remaining, recording, start, stop, reset, analyserRef } = useRecorder()
+  const takes = useTakes({ token: account.token, enabled: account.signedIn })
+  const deck = useTopics({
+    token: account.token,
+    enabled: account.signedIn,
+    language: lang,
+    fallback: localTopics,
+  })
+  const { upload: uploadTake, remove: removeTake, analyse: analyseTake, refresh: refreshTakes } = takes
 
   const [topicIndex, setTopicIndex] = useState(null)
   const [tick, setTick] = useState(0)
   const [spinning, setSpinning] = useState(false)
   const [landed, setLanded] = useState(false)
   const [duration, setDuration] = useState(60)
-  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirm, setConfirm] = useState(null)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [upload, setUpload] = useState({ state: 'idle', id: null })
+  const [uploadAttempt, setUploadAttempt] = useState(0)
+  const [notice, setNotice] = useState('')
   const timersRef = useRef([])
+  const uploadGuard = useRef(null)
+
+  const topic = topicIndex === null ? null : deck[topicIndex] ?? null
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id))
@@ -38,20 +65,26 @@ export default function HomePage() {
     document.title = `${t.brand} — ${t.tagline}`
   }, [t])
 
+  // The topic library can change under the reel (language switch, or the
+  // server list replacing the built-in one); never point past its end.
+  useEffect(() => {
+    if (topicIndex !== null && topicIndex >= deck.length) setTopicIndex(null)
+  }, [deck.length, topicIndex])
+
   const spin = useCallback(() => {
     if (spinning || status === 'recording') return
     clearTimers()
     reset()
     setLanded(false)
     setSpinning(true)
-    const finalIndex = Math.floor(Math.random() * topics.length)
+    const finalIndex = Math.floor(Math.random() * deck.length)
     let elapsed = 0
     SPIN_DELAYS.forEach((delay, position) => {
       elapsed += delay
       const isLast = position === SPIN_DELAYS.length - 1
       timersRef.current.push(
         setTimeout(() => {
-          setTopicIndex(isLast ? finalIndex : Math.floor(Math.random() * topics.length))
+          setTopicIndex(isLast ? finalIndex : Math.floor(Math.random() * deck.length))
           setTick((value) => value + 1)
           if (isLast) {
             setSpinning(false)
@@ -60,7 +93,40 @@ export default function HomePage() {
         }, elapsed)
       )
     })
-  }, [clearTimers, reset, spinning, status, topics.length])
+  }, [clearTimers, deck.length, reset, spinning, status])
+
+  // In signed-in mode a finished take goes straight to the account, once.
+  useEffect(() => {
+    if (!account.signedIn || !recording?.blob) {
+      setUpload({ state: 'idle', id: null })
+      return undefined
+    }
+    if (uploadGuard.current === recording.url) return undefined
+    uploadGuard.current = recording.url
+
+    let cancelled = false
+    setUpload({ state: 'uploading', id: null })
+    setNotice('')
+    uploadTake({
+      blob: recording.blob,
+      filename: uploadName(lang, recording.ext),
+      topicId: topic?.id ?? null,
+      language: lang,
+      duration: recording.seconds,
+    })
+      .then((created) => {
+        if (!cancelled) setUpload({ state: 'saved', id: created?.id ?? null })
+      })
+      .catch(() => {
+        if (cancelled) return
+        uploadGuard.current = null
+        setUpload({ state: 'error', id: null })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [account.signedIn, recording, lang, topic?.id, uploadAttempt, uploadTake])
 
   const handleStart = () => {
     if (topicIndex === null || spinning) return
@@ -72,10 +138,36 @@ export default function HomePage() {
     setLanded(false)
   }
 
-  const confirmDelete = () => {
-    setConfirmOpen(false)
-    reset()
-    setLanded(false)
+  const requestDeleteLocal = () => {
+    setConfirm({ ids: upload.state === 'saved' && upload.id ? [upload.id] : [], local: true })
+  }
+
+  const requestDeleteTake = (item) => {
+    setConfirm({ ids: [item.id], local: item.id === upload.id })
+  }
+
+  const runDelete = async () => {
+    const target = confirm
+    setConfirm(null)
+    if (!target) return
+    setNotice('')
+    try {
+      for (const id of target.ids) await removeTake(id)
+    } catch (requestError) {
+      setNotice(t.deleteFailed)
+      return
+    }
+    if (target.local) {
+      reset()
+      setLanded(false)
+      setUpload({ state: 'idle', id: null })
+      uploadGuard.current = null
+    }
+  }
+
+  const retryUpload = () => {
+    uploadGuard.current = null
+    setUploadAttempt((value) => value + 1)
   }
 
   const errorText =
@@ -83,6 +175,7 @@ export default function HomePage() {
 
   const showPlayback = status === 'ready' && recording
   const busy = spinning || status === 'recording'
+  const deletingFromAccount = Boolean(confirm?.ids?.length)
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-page text-text">
@@ -101,7 +194,7 @@ export default function HomePage() {
 
           <div className="rise w-full" style={{ '--d': '140ms' }}>
             <TopicCard
-              topic={topicIndex === null ? '' : topics[topicIndex]}
+              topic={topic?.text ?? ''}
               tick={tick}
               spinning={spinning}
               landed={landed}
@@ -138,7 +231,8 @@ export default function HomePage() {
                 lang={lang}
                 onAgain={handleAgain}
                 onNewTopic={spin}
-                onDeleteRequest={() => setConfirmOpen(true)}
+                onDeleteRequest={requestDeleteLocal}
+                upload={account.signedIn ? { ...upload, onRetry: retryUpload } : null}
               />
             ) : (
               <MicStage
@@ -153,8 +247,23 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="rise" style={{ '--d': '340ms' }}>
+          {account.signedIn && (
+            <div className="rise w-full max-w-xl" style={{ '--d': '320ms' }}>
+              <TakesList
+                items={takes.items}
+                state={takes.state}
+                analysisConfigured={account.analysisConfigured}
+                notice={notice}
+                onAnalyse={(item) => analyseTake(item.id)}
+                onDelete={requestDeleteTake}
+                onReload={refreshTakes}
+              />
+            </div>
+          )}
+
+          <div className="rise flex flex-col items-center gap-1.5" style={{ '--d': '360ms' }}>
             <DemoNote />
+            <AccountSwitch onOpen={() => setAccountOpen(true)} />
           </div>
         </main>
       </div>
@@ -162,14 +271,16 @@ export default function HomePage() {
       <Grain />
 
       <ConfirmDialog
-        open={confirmOpen}
+        open={Boolean(confirm)}
         title={t.deleteTitle}
-        body={t.deleteBody}
+        body={deletingFromAccount ? t.deleteBodyAccount : t.deleteBody}
         cancelLabel={t.cancel}
         confirmLabel={t.confirmDelete}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={confirmDelete}
+        onCancel={() => setConfirm(null)}
+        onConfirm={runDelete}
       />
+
+      <AccountDialog open={accountOpen} onClose={() => setAccountOpen(false)} />
     </div>
   )
 }

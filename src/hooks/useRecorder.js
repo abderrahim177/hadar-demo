@@ -125,7 +125,7 @@ export function useRecorder() {
         const url = URL.createObjectURL(blob)
         urlRef.current = url
         const elapsed = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000))
-        setRecording({ url, ext: extensionFor(type), seconds: elapsed, size: blob.size })
+        setRecording({ url, blob, ext: extensionFor(type), seconds: elapsed, size: blob.size })
         setStatus('ready')
         setRemaining(0)
         releaseAudio()

@@ -8,7 +8,7 @@ function formatTime(value) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDeleteRequest }) {
+export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDeleteRequest, upload }) {
   const { t } = useLocale()
   const audioRef = useRef(null)
   const [playing, setPlaying] = useState(false)
@@ -101,6 +101,32 @@ export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDe
           <TrashIcon className="h-4 w-4" />
         </button>
       </div>
+
+      {upload && upload.state !== 'idle' && (
+        <p
+          role="status"
+          data-testid="upload-state"
+          className="mt-2 flex items-center gap-1.5 text-[0.66rem] leading-relaxed text-muted/85"
+        >
+          <span
+            aria-hidden="true"
+            className={[
+              'h-1.5 w-1.5 shrink-0 rounded-full',
+              upload.state === 'saved' ? 'bg-accent' : upload.state === 'error' ? 'bg-accent-ink' : 'bg-muted/60 animate-pulse',
+            ].join(' ')}
+          />
+          {upload.state === 'uploading' ? t.uploading : upload.state === 'saved' ? t.uploadSaved : t.uploadFailed}
+          {upload.state === 'error' && (
+            <button
+              type="button"
+              onClick={upload.onRetry}
+              className="font-medium text-accent-ink/85 underline-offset-4 hover:text-accent-ink hover:underline"
+            >
+              {t.retry}
+            </button>
+          )}
+        </p>
+      )}
 
       <div className="mt-3 flex items-center gap-2">
         <button

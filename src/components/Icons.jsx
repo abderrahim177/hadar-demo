@@ -89,3 +89,20 @@ export function MoonIcon({ className = '' }) {
     </svg>
   )
 }
+
+export function UserIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="8.4" r="3.6" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M5 19.6c.9-3.3 3.6-5 7-5s6.1 1.7 7 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function CheckIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M5 12.6 9.6 17 19 7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
