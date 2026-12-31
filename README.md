@@ -1,7 +1,7 @@
 # هضر — Hadar
 
 A one-screen speaking practice demo: spin for a random topic, pick a time, talk into the mic,
-then listen back and download the recording. Front end only — no accounts, no backend, no AI,
+then listen back, download it, or delete it. Front end only — no accounts, no backend, no AI,
 no payments. Nothing leaves the browser.
 
 Live: https://abderrahim177.github.io/hadar-demo/
@@ -12,18 +12,24 @@ Live: https://abderrahim177.github.io/hadar-demo/
 - Tailwind v4 (`@tailwindcss/vite`)
 - React Router (`HashRouter`; `App.jsx` holds only routes)
 - MediaRecorder + Web Audio API for recording and the live waveform ring
-- Self-hosted Noto Kufi Arabic / IBM Plex Sans Arabic / IBM Plex Sans (`src/fonts`)
+- Self-hosted Lemonada / IBM Plex Sans Arabic / IBM Plex Sans (`src/fonts`)
 
 ## Identity
 
-| token | value |
-| --- | --- |
-| background | `#0E0E10` charcoal |
-| accent | `#CCFF00` lime |
-| text | `#FAFAF7` warm off-white |
-| muted | `#8A8A94` |
-| headings | Noto Kufi Arabic |
-| body | IBM Plex Sans Arabic / IBM Plex Sans |
+One palette, chosen for what the product is about: warm apricot is the warmth and
+confidence of a human voice, deep violet-black is focus and depth, ivory paper in light mode.
+
+| token | dark | light |
+| --- | --- | --- |
+| page | `#0D0A12` | `#FAF5EF` |
+| surface | `#16121D` | `#FFFFFF` |
+| accent | `#FF8A4C` | `#FF8A4C` (text: `#A84300`) |
+| text | `#F7F1EA` | `#16121D` |
+| muted | `#A099A8` | `#6E6675` |
+
+Display font: Lemonada (curved, Arabic-first, self-hosted). Body: IBM Plex Sans Arabic /
+IBM Plex Sans. Motion is CSS keyframes plus the Web Animations API, so nothing ships a
+heavy animation library and the phone stays smooth.
 
 Dark and light themes are both designed, not inverted. The light theme declares
 `color-scheme: only light` so phone browsers stop force-darkening the page, and the toggle
