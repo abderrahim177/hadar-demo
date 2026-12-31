@@ -3,11 +3,14 @@ import { useLocale } from '../i18n/LocaleContext.jsx'
 import { useRecorder } from '../hooks/useRecorder.js'
 import Header from '../components/Header.jsx'
 import GlowBackdrop from '../components/GlowBackdrop.jsx'
+import VoiceField from '../components/VoiceField.jsx'
 import TopicCard from '../components/TopicCard.jsx'
 import DurationPicker from '../components/DurationPicker.jsx'
 import MicStage from '../components/MicStage.jsx'
 import PlaybackBar from '../components/PlaybackBar.jsx'
 import DemoNote from '../components/DemoNote.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import { DottedRing, Grain } from '../components/HandDrawn.jsx'
 import { SpinIcon } from '../components/Icons.jsx'
 
 const SPIN_DELAYS = [70, 70, 70, 80, 85, 95, 105, 120, 135, 155, 175, 200, 230, 265, 305, 350, 400, 460]
@@ -21,6 +24,7 @@ export default function HomePage() {
   const [spinning, setSpinning] = useState(false)
   const [landed, setLanded] = useState(false)
   const [duration, setDuration] = useState(60)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const timersRef = useRef([])
 
   const clearTimers = useCallback(() => {
@@ -68,7 +72,8 @@ export default function HomePage() {
     setLanded(false)
   }
 
-  const handleDelete = () => {
+  const confirmDelete = () => {
+    setConfirmOpen(false)
     reset()
     setLanded(false)
   }
@@ -80,16 +85,17 @@ export default function HomePage() {
   const busy = spinning || status === 'recording'
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-page text-text">
-      <GlowBackdrop />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-page text-text">
+      <div className="pointer-events-none absolute inset-0">
+        <VoiceField analyserRef={analyserRef} active={status === 'recording'} />
+        <GlowBackdrop />
+      </div>
+
       <div className="relative z-10 flex min-h-dvh flex-col">
         <Header />
 
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-5 pb-6 pt-4 sm:gap-5 sm:pt-6">
-          <p
-            className="rise max-w-md text-center text-[0.8rem] leading-relaxed text-muted"
-            style={{ '--d': '70ms' }}
-          >
+          <p className="rise max-w-md text-center text-[0.8rem] leading-relaxed text-muted" style={{ '--d': '70ms' }}>
             {t.tagline}
           </p>
 
@@ -124,14 +130,15 @@ export default function HomePage() {
             <DurationPicker value={duration} onChange={setDuration} disabled={status === 'recording'} />
           </div>
 
-          <div className="flex min-h-[214px] w-full flex-col items-center justify-center">
+          <div className="relative flex min-h-[214px] w-full flex-col items-center justify-center">
+            <DottedRing className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 text-accent/25" />
             {showPlayback ? (
               <PlaybackBar
                 recording={recording}
                 lang={lang}
                 onAgain={handleAgain}
                 onNewTopic={spin}
-                onDelete={handleDelete}
+                onDeleteRequest={() => setConfirmOpen(true)}
               />
             ) : (
               <MicStage
@@ -151,6 +158,18 @@ export default function HomePage() {
           </div>
         </main>
       </div>
+
+      <Grain />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={t.deleteTitle}
+        body={t.deleteBody}
+        cancelLabel={t.cancel}
+        confirmLabel={t.confirmDelete}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={confirmDelete}
+      />
     </div>
   )
 }

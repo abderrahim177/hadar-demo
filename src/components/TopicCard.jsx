@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n/LocaleContext.jsx'
+import { Squiggle } from './HandDrawn.jsx'
 
 export default function TopicCard({ topic, tick, spinning, landed }) {
   const { t } = useLocale()
@@ -27,15 +28,14 @@ export default function TopicCard({ topic, tick, spinning, landed }) {
 
         <div className="relative flex min-h-[104px] items-center sm:min-h-[124px]">
           {topic ? (
-            <p
-              key={tick}
-              className={[
-                'font-display text-[clamp(1.15rem,4.9vw,1.8rem)] font-medium leading-[1.65] text-text',
-                spinning ? 'reel-tick' : '',
-              ].join(' ')}
-            >
-              {topic}
-            </p>
+            <div key={tick} className={spinning ? 'reel-tick' : ''}>
+              <p className="font-display text-[clamp(1.15rem,4.9vw,1.8rem)] font-medium leading-[1.65] text-text">
+                {topic}
+              </p>
+              {landed && (
+                <Squiggle className="mt-1 h-2.5 w-[62%] text-accent/80" />
+              )}
+            </div>
           ) : (
             <p className="font-display text-[clamp(0.95rem,3.6vw,1.1rem)] font-medium leading-relaxed text-muted">
               {t.emptyTopic}

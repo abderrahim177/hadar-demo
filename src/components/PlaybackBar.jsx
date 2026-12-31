@@ -8,13 +8,13 @@ function formatTime(value) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDelete }) {
+export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDeleteRequest }) {
   const { t } = useLocale()
   const audioRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(recording?.seconds || 0)
-  const [leaving, setLeaving] = useState(false)
+  const leaving = false
 
   useEffect(() => {
     setPlaying(false)
@@ -40,8 +40,7 @@ export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDe
       audio.pause()
       setPlaying(false)
     }
-    setLeaving(true)
-    window.setTimeout(onDelete, 240)
+    onDeleteRequest()
   }
 
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
@@ -52,7 +51,7 @@ export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDe
       data-testid="playback"
       className={[
         'w-full max-w-xl rounded-2xl border border-line bg-surface px-4 py-3.5',
-        leaving ? 'sheet-out' : 'sheet-in',
+        'sheet-in',
       ].join(' ')}
     >
       <div className="flex items-center gap-3">
@@ -67,7 +66,7 @@ export default function PlaybackBar({ recording, lang, onAgain, onNewTopic, onDe
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[0.66rem] font-semibold uppercase tracking-[0.22em] text-muted">
+            <span className="truncate text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted">
               {t.playbackTitle}
             </span>
             <span dir="ltr" className="shrink-0 text-[0.7rem] tabular-nums text-muted">

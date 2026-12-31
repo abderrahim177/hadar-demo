@@ -35,10 +35,36 @@ Dark and light themes are both designed, not inverted. The light theme declares
 `color-scheme: only light` so phone browsers stop force-darkening the page, and the toggle
 switches `color-scheme` back to `dark` when dark is chosen.
 
+## The wordmark
+
+The name is Darija and it is never translated. Arabic keeps the Arabic wordmark **هضر**;
+English and French show the Latin wordmark **HDER** (same name, same letters read in Latin).
+No "Speak", no "Parler", no translated line under it.
+
+## Backdrop
+
+A full-screen WebGL shader (`VoiceField`) is the site's backdrop, mounted from first paint:
+sound rings radiate from the mic, compressed by perspective and breathing slowly. While you
+record, the analyser feeds the rings' amplitude, so the same field reacts instead of being
+swapped out. It stays behind every screen, in both themes, at a lower intensity in light mode.
+Grain and a soft glow sit on top of it.
+
+## Hand-drawn layer
+
+`HandDrawn.jsx` holds the small hand-made details borrowed from the reference sites: an
+animated squiggle under a topic that just landed, a slowly turning dotted ring behind the mic,
+and a faint paper grain.
+
+## Deleting a recording
+
+Delete asks first. `ConfirmDialog` opens a modal (backdrop tap, Escape or "keep it" cancels;
+"delete" removes the take), so a mis-tap never costs a recording.
+
 ## Languages
 
 Moroccan Darija (Arabic script, RTL), English and French. The switcher translates the whole
-UI and the topic library (30 topics per language, aligned by index).
+UI and the topic library (30 topics per language, aligned by index); only the wordmark changes
+script instead of translating.
 
 ## Run
 
@@ -49,6 +75,14 @@ npm run build    # production build into dist/
 ```
 
 Published from the `gh-pages` branch (Vite `base: '/hadar-demo/'`).
+
+## References
+
+Identity and motion were studied against speechtopicgen.com and speechpact.com. Taken: the
+hand-drawn personality (squiggle, dotted ring, grain), warm paper instead of pure white, an
+oversized curved display face, the slot-machine feel of the spin, and hand-lettered cues.
+Left: their green-and-cream palette, their brush lettering, mascots, challenge/paywall copy
+and serif Latin headline.
 
 ## Notes
 
