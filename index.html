@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark" data-lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>هضر — تمرين على الكلام</title>
+    <meta name="description" content="هضر: موضوع عشوائي، وقت، و ميكرو. تمرين على الكلام بصوت عالي. Hadar — a free speaking practice screen by Abderrahim Akarchach." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/hadar-demo/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/hadar-demo/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/hadar-demo/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/hadar-demo/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="هضر" />
+    <meta property="og:title" content="هضر — تمرين على الكلام" />
+    <meta property="og:description" content="موضوع عشوائي، وقت، و ميكرو. تمرين على الكلام بصوت عالي." />
+    <meta property="og:url" content="https://abderrahim177.github.io/hadar-demo/" />
+    <meta property="og:image" content="https://abderrahim177.github.io/hadar-demo/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="هضر HDER" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="هضر — تمرين على الكلام" />
+    <meta name="twitter:image" content="https://abderrahim177.github.io/hadar-demo/og.png" />
+    <meta name="theme-color" content="#0D0A12" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('hadar-theme');
+          if (theme !== 'light' && theme !== 'dark') {
+            theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+          var lang = localStorage.getItem('hadar-lang');
+          if (lang !== 'ar' && lang !== 'en' && lang !== 'fr') lang = 'ar';
+          root.dataset.theme = theme;
+          root.dataset.lang = lang;
+          root.lang = lang;
+          root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAF5EF' : '#0D0A12');
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/hadar-demo/assets/index-CY82it0C.js"></script>
+    <link rel="stylesheet" crossorigin href="/hadar-demo/assets/index-D77FHkD0.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
