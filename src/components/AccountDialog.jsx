@@ -214,7 +214,7 @@ export default function AccountDialog({ open, onClose }) {
                   busy ? 'cursor-wait opacity-70' : '',
                 ].join(' ')}
               >
-                {mode === 'login' ? t.accountLogin : t.accountRegister}
+                {mode === 'login' ? t.accountSubmitLogin : t.accountSubmitRegister}
               </button>
             </div>
           </form>
