@@ -54,8 +54,8 @@ voice wave: one continuous line that rises, falls, and ends on the apricot dot.
   `apple-touch-icon.png` carry the tiled version: the wave on the violet-black tile, so it
   reads on light and dark browser chrome alike. The 16 px file is drawn with a heavier stroke
   (an optical-size variant, same silhouette) so it stays a wave at tab size instead of a smudge.
-- `public/og.png` is the share card, and `tools/brand-assets.mjs` regenerates every icon and
-  the card from one source of truth.
+- `public/og.png` is the 1200×630 share card (`og:image` / `twitter:image`), the same mark and
+  wordmark on the dark page colour.
 
 ## Backdrop
 
