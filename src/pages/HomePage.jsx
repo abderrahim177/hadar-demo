@@ -68,10 +68,16 @@ export default function HomePage() {
     setLanded(false)
   }
 
+  const handleDelete = () => {
+    reset()
+    setLanded(false)
+  }
+
   const errorText =
     status === 'error' ? (error === 'unsupported' ? t.unsupported : t.permissionError) : ''
 
   const showPlayback = status === 'ready' && recording
+  const busy = spinning || status === 'recording'
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-page text-text">
@@ -80,11 +86,14 @@ export default function HomePage() {
         <Header />
 
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-5 pb-6 pt-4 sm:gap-5 sm:pt-6">
-          <p className="animate-fade-up max-w-md text-center text-[0.82rem] leading-relaxed text-muted">
+          <p
+            className="rise max-w-md text-center text-[0.8rem] leading-relaxed text-muted"
+            style={{ '--d': '70ms' }}
+          >
             {t.tagline}
           </p>
 
-          <div className="animate-fade-up w-full [animation-delay:80ms]">
+          <div className="rise w-full" style={{ '--d': '140ms' }}>
             <TopicCard
               topic={topicIndex === null ? '' : topics[topicIndex]}
               tick={tick}
@@ -96,41 +105,50 @@ export default function HomePage() {
           <button
             type="button"
             onClick={spin}
-            disabled={spinning || status === 'recording'}
+            disabled={busy}
             data-testid="spin"
+            style={{ '--d': '210ms' }}
             className={[
-              'flex items-center gap-2 rounded-full px-5 py-2.5 text-[0.85rem] font-semibold transition-all duration-200',
-              spinning || status === 'recording'
+              'rise flex items-center gap-2 rounded-full px-5 py-2.5 text-[0.85rem] font-semibold',
+              'transition-[transform,background-color,color,box-shadow] duration-400 ease-[cubic-bezier(.2,.8,.25,1)]',
+              busy
                 ? 'cursor-not-allowed border border-line bg-surface text-muted'
-                : 'bg-lime text-on-lime hover:scale-[1.02] active:scale-[0.98]',
+                : 'bg-accent text-on-accent shadow-[0_16px_40px_-20px_var(--glow-strong)] hover:scale-[1.03] active:scale-[0.97]',
             ].join(' ')}
           >
             <SpinIcon className={`h-4 w-4 ${spinning ? 'spinning' : ''}`} />
             {spinning ? t.spinning : topicIndex === null ? t.spin : t.spinAgain}
           </button>
 
-          <DurationPicker value={duration} onChange={setDuration} disabled={status === 'recording'} />
+          <div className="rise" style={{ '--d': '280ms' }}>
+            <DurationPicker value={duration} onChange={setDuration} disabled={status === 'recording'} />
+          </div>
 
-          {showPlayback ? (
-            <PlaybackBar
-              recording={recording}
-              lang={lang}
-              onAgain={handleAgain}
-              onNewTopic={spin}
-            />
-          ) : (
-            <MicStage
-              status={status}
-              remaining={remaining}
-              onStart={handleStart}
-              onStop={stop}
-              disabled={topicIndex === null || spinning}
-              analyserRef={analyserRef}
-              errorText={errorText}
-            />
-          )}
+          <div className="flex min-h-[214px] w-full flex-col items-center justify-center">
+            {showPlayback ? (
+              <PlaybackBar
+                recording={recording}
+                lang={lang}
+                onAgain={handleAgain}
+                onNewTopic={spin}
+                onDelete={handleDelete}
+              />
+            ) : (
+              <MicStage
+                status={status}
+                remaining={remaining}
+                onStart={handleStart}
+                onStop={stop}
+                disabled={topicIndex === null || spinning}
+                analyserRef={analyserRef}
+                errorText={errorText}
+              />
+            )}
+          </div>
 
-          <DemoNote />
+          <div className="rise" style={{ '--d': '340ms' }}>
+            <DemoNote />
+          </div>
         </main>
       </div>
     </div>

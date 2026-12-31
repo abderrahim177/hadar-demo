@@ -7,31 +7,37 @@ export default function TopicCard({ topic, tick, spinning, landed }) {
     <section className="relative w-full max-w-xl">
       <div
         className={[
-          'relative overflow-hidden rounded-[26px] border border-line bg-surface',
+          'relative overflow-hidden rounded-[26px] border border-line bg-surface shadow-[var(--card-shadow)]',
           'px-5 py-7 sm:px-9 sm:py-9',
-          landed ? 'card-land' : '',
+          landed ? 'card-land card-bloom' : '',
         ].join(' ')}
       >
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-          <span className="text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-muted">
+        <div
+          className="pointer-events-none absolute -top-24 end-[-2rem] h-48 w-48 rounded-full opacity-45 blur-3xl"
+          style={{ background: 'var(--glow)' }}
+          aria-hidden="true"
+        />
+
+        <div className="relative flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          <span className="text-[0.58rem] font-semibold uppercase tracking-[0.32em] text-muted">
             {t.topicLabel}
           </span>
         </div>
 
-        <div className="flex min-h-[104px] items-center sm:min-h-[120px]">
+        <div className="relative flex min-h-[104px] items-center sm:min-h-[124px]">
           {topic ? (
             <p
               key={tick}
               className={[
-                'font-display text-[clamp(1.3rem,5.4vw,2.1rem)] font-semibold leading-[1.55] text-text',
+                'font-display text-[clamp(1.15rem,4.9vw,1.8rem)] font-medium leading-[1.65] text-text',
                 spinning ? 'reel-tick' : '',
               ].join(' ')}
             >
               {topic}
             </p>
           ) : (
-            <p className="font-display text-[clamp(1rem,4vw,1.2rem)] leading-relaxed text-muted">
+            <p className="font-display text-[clamp(0.95rem,3.6vw,1.1rem)] font-medium leading-relaxed text-muted">
               {t.emptyTopic}
             </p>
           )}
@@ -44,7 +50,7 @@ export default function TopicCard({ topic, tick, spinning, landed }) {
           ].join(' ')}
           aria-hidden="true"
         >
-          <div className="h-full w-1/3 animate-[sweep_900ms_linear_infinite] bg-lime" />
+          <div className="h-full w-1/3 bg-accent [animation:sweep_900ms_linear_infinite]" />
         </div>
       </div>
     </section>

@@ -5,13 +5,16 @@ export default function Brand() {
 
   return (
     <div className="flex flex-col items-start leading-none">
-      <div className="flex items-baseline gap-1.5">
-        <span className="font-wordmark text-[1.6rem] font-bold tracking-tight text-text sm:text-[1.75rem]">
+      <div className="flex items-center gap-2">
+        <span className="font-wordmark text-[1.75rem] leading-none tracking-tight text-text sm:text-[1.95rem]">
           {t.brand}
         </span>
-        <span className="mb-1 inline-block h-2 w-2 rounded-full bg-lime" aria-hidden="true" />
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+        </span>
       </div>
-      <span className="mt-1.5 text-[0.62rem] font-medium uppercase tracking-[0.28em] text-muted">
+      <span className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.3em] text-muted">
         {t.name}
       </span>
     </div>

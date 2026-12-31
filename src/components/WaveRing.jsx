@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 
 const BAR_COUNT = 60
+const ACCENT = '#FF8A4C'
 
-export default function WaveRing({ analyserRef, active, dimmed = false, size = 196 }) {
+export default function WaveRing({ analyserRef, active, dimmed = false, size = 200 }) {
   const canvasRef = useRef(null)
   const levelRef = useRef(0)
 
@@ -14,13 +15,6 @@ export default function WaveRing({ analyserRef, active, dimmed = false, size = 1
     let frame = 0
     let phase = 0
 
-    const readColor = () => {
-      const styles = getComputedStyle(document.documentElement)
-      const name = dimmed ? '--muted' : '--lime'
-      return styles.getPropertyValue(name).trim() || '#CCFF00'
-    }
-    let color = readColor()
-
     const draw = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
       const width = canvas.clientWidth || size
@@ -28,7 +22,6 @@ export default function WaveRing({ analyserRef, active, dimmed = false, size = 1
       if (canvas.width !== Math.round(width * ratio)) {
         canvas.width = Math.round(width * ratio)
         canvas.height = Math.round(height * ratio)
-        color = readColor()
       }
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
       context.clearRect(0, 0, width, height)
@@ -54,7 +47,7 @@ export default function WaveRing({ analyserRef, active, dimmed = false, size = 1
 
       for (let index = 0; index < BAR_COUNT; index += 1) {
         const angle = (index / BAR_COUNT) * Math.PI * 2 - Math.PI / 2
-        let amplitude = 0
+        let amplitude
         if (active && analyser) {
           const bin = Math.floor((index / BAR_COUNT) * 46) + 2
           const raw = (data[bin] || 0) / 255
@@ -70,9 +63,8 @@ export default function WaveRing({ analyserRef, active, dimmed = false, size = 1
         const y1 = centerY + Math.sin(angle) * innerRadius
         const x2 = centerX + Math.cos(angle) * outer
         const y2 = centerY + Math.sin(angle) * outer
-        const alpha = active ? 0.95 : dimmed ? 0.5 : 0.4
-        context.strokeStyle = color
-        context.globalAlpha = alpha
+        context.strokeStyle = ACCENT
+        context.globalAlpha = active ? 0.95 : dimmed ? 0.28 : 0.45
         context.beginPath()
         context.moveTo(x1, y1)
         context.lineTo(x2, y2)

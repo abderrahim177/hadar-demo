@@ -11,7 +11,7 @@ export function MicIcon({ className = '' }) {
 export function StopIcon({ className = '' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor" />
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.6" fill="currentColor" />
     </svg>
   )
 }
@@ -48,6 +48,17 @@ export function DownloadIcon({ className = '' }) {
       <path d="M12 4v10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M7.5 10.5 12 15l4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M5 19h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function TrashIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M4.5 6.5h15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M6.6 6.5 7.4 19c.05.9.8 1.6 1.7 1.6h5.8c.9 0 1.65-.7 1.7-1.6l.8-12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10.4 10v6.6M13.6 10v6.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }
