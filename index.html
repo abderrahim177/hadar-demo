@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark" data-lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>هضر — تمرين على الكلام</title>
+    <meta name="description" content="هضر: موضوع عشوائي، وقت، و ميكرو. تمرين على الكلام بصوت عالي. Hadar — a free speaking practice screen by Abderrahim Akarchach." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0E0E10" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('hadar-theme');
+          if (theme !== 'light' && theme !== 'dark') {
+            theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+          var lang = localStorage.getItem('hadar-lang');
+          if (lang !== 'ar' && lang !== 'en' && lang !== 'fr') lang = 'ar';
+          root.dataset.theme = theme;
+          root.dataset.lang = lang;
+          root.lang = lang;
+          root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAFAF7' : '#0E0E10');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
