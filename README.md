@@ -41,6 +41,22 @@ The name is Darija and it is never translated. Arabic keeps the Arabic wordmark 
 English and French show the Latin wordmark **HDER** (same name, same letters read in Latin).
 No "Speak", no "Parler", no translated line under it.
 
+## The mark
+
+The logo is the kashida — the horizontal stroke that joins Arabic letters — drawn as a
+voice wave: one continuous line that rises, falls, and ends on the apricot dot.
+
+- `src/components/Logo.jsx` draws it inline in `currentColor`, so it takes the text colour
+  of whatever it sits in; only the dot is always the accent.
+- It sits to the right of **هضر** in Arabic and to the left of **HDER** in English and French,
+  following the document direction (it is simply the first child of the flex row).
+- `public/favicon.svg`, `favicon-16.png`, `favicon-32.png`, `favicon.ico` and
+  `apple-touch-icon.png` carry the tiled version: the wave on the violet-black tile, so it
+  reads on light and dark browser chrome alike. The 16 px file is drawn with a heavier stroke
+  (an optical-size variant, same silhouette) so it stays a wave at tab size instead of a smudge.
+- `public/og.png` is the share card, and `tools/brand-assets.mjs` regenerates every icon and
+  the card from one source of truth.
+
 ## Backdrop
 
 A full-screen WebGL shader (`VoiceField`) is the site's backdrop, mounted from first paint:

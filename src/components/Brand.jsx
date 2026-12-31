@@ -1,21 +1,22 @@
 import { useLocale } from '../i18n/LocaleContext.jsx'
+import Logo from './Logo.jsx'
 
+/**
+ * Mark + wordmark. In Arabic the mark sits to the right of «هضر»; in EN/FR
+ * it sits to the left of HDER. Both come from the document direction, so the
+ * mark is simply the first child.
+ */
 export default function Brand() {
   const { t } = useLocale()
 
   return (
-    <div className="flex flex-col items-start leading-none">
-      <div className="flex items-center gap-2">
-        <span className="font-wordmark text-[1.75rem] leading-none tracking-tight text-text sm:text-[1.95rem]">
-          {t.brand}
-        </span>
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-        </span>
-      </div>
-      <span className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.3em] text-muted">
-        {t.name}
+    <div className="flex items-center gap-2 sm:gap-2.5">
+      <Logo
+        size={32}
+        className="h-8 w-8 shrink-0 text-text sm:h-[2.15rem] sm:w-[2.15rem]"
+      />
+      <span className="font-wordmark text-[1.75rem] leading-none tracking-tight text-text sm:text-[1.95rem]">
+        {t.brand}
       </span>
     </div>
   )
