@@ -5,38 +5,68 @@ attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `
 
+// A quiet undulating surface seen from above, in two depth layers that drift at
+// different speeds. Depth and slow life, no radial motion, no zoom, nothing
+// moving toward the viewer. Very low contrast: it is atmosphere, not an effect.
 const FRAG = `
-precision highp float;
+precision mediump float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uAmp;
 uniform vec3 uAccent;
 uniform float uIntensity;
 
+float height(vec2 p, float t, float a) {
+  float h = 0.0;
+  h += sin(p.x * 1.55 + t * 0.075) * 0.42 * a;
+  h += sin(p.x * 0.95 - p.y * 1.15 + t * 0.048) * 0.30 * a;
+  h += sin(p.y * 1.05 + t * 0.030) * 0.22 * a;
+  return h;
+}
+
+float shade(vec2 p, float t, float a) {
+  float e = 0.08;
+  float hx = height(p + vec2(e, 0.0), t, a) - height(p - vec2(e, 0.0), t, a);
+  float hz = height(p + vec2(0.0, e), t, a) - height(p - vec2(0.0, e), t, a);
+  vec3 n = normalize(vec3(-hx / (2.0 * e) * 2.3, 1.0, -hz / (2.0 * e) * 2.3));
+  vec3 lightDir = normalize(vec3(-0.30, 0.90, 0.35));
+  float light = clamp(dot(n, lightDir), 0.0, 1.0);
+  return pow(light, 2.0);
+}
+
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  vec2 p = uv - vec2(0.0, -0.10);
-  float r = length(p);
-  float a = atan(p.y, p.x);
 
-  // sound leaving the mic: rings that compress with distance (perspective)
-  float d = 1.0 / (r + 0.30);
-  float phase = d * 8.5 - uTime * (0.42 + uAmp * 0.55);
-  phase += sin(a * 3.0 + uTime * 0.3) * 0.16;
+  vec3 ro = vec3(0.0, 2.6, 0.0);
+  vec3 rd = normalize(vec3(uv.x * 1.15, -1.5, uv.y - 0.15));
 
-  float rings = sin(phase * 6.2831);
-  float line = smoothstep(0.80, 1.0, rings);
-  float rings2 = sin(phase * 6.2831 * 2.0 + 1.7);
-  float line2 = smoothstep(0.94, 1.0, rings2) * 0.5;
+  if (rd.y > -0.02) { gl_FragColor = vec4(uAccent, 0.0); return; }
 
-  float falloff = smoothstep(1.05, 0.12, r);
-  float core = smoothstep(0.03, 0.42, r);
-  float glow = (line + line2) * falloff * core;
+  float t = -ro.y / rd.y;
+  if (t < 0.0 || t > 60.0) { gl_FragColor = vec4(uAccent, 0.0); return; }
 
-  float bloom = exp(-r * 3.4) * 0.42;
-  float alpha = glow * uIntensity * (0.45 + uAmp * 0.8) + bloom * uIntensity * 0.42;
+  vec3 pos = ro + rd * t;
+  float amp = 1.0 + uAmp * 0.55;
+  float tm = uTime;
+  vec2 q = pos.xz * 4.0;
 
-  gl_FragColor = vec4(uAccent, clamp(alpha, 0.0, 1.0));
+  // near layer and far layer move at different speeds: parallax, no approach
+  float nearLight = shade(q, tm, amp);
+  float farLight = shade(q * 0.52 + vec2(3.1, 1.7), tm * 0.55, amp);
+
+  float fogNear = smoothstep(16.0, 2.5, t);
+  float fogFar = smoothstep(26.0, 4.0, t);
+
+  // the sides and the very top stay quiet so the reading column is calmest
+  float sides = smoothstep(1.20, 0.42, abs(uv.x));
+  float top = smoothstep(0.62, 0.10, uv.y);
+
+  float a1 = (0.004 + nearLight * 0.15) * fogNear;
+  float a2 = (0.003 + farLight * 0.10) * fogFar;
+  float alpha = uIntensity * sides * top * (a1 + a2);
+  alpha *= 1.0 + uAmp * 0.35;
+
+  gl_FragColor = vec4(uAccent, clamp(alpha, 0.0, 0.24));
 }
 `
 
@@ -51,7 +81,7 @@ function hexToRgb(hex) {
 
 export default function VoiceField({ analyserRef, active, intensity = 1 }) {
   const canvasRef = useRef(null)
-  const stateRef = useRef({ amp: 0, active: false })
+  const stateRef = useRef({ active: false })
   stateRef.current.active = active
 
   useEffect(() => {
@@ -89,10 +119,12 @@ export default function VoiceField({ analyserRef, active, intensity = 1 }) {
     const accent = hexToRgb('#FF8A4C')
     gl.uniform3f(uAccent, accent[0], accent[1], accent[2])
 
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const data = new Uint8Array(256)
     let frame = 0
     let smooth = 0
-    const started = performance.now()
+    let clock = 0
+    let last = performance.now()
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
@@ -105,10 +137,23 @@ export default function VoiceField({ analyserRef, active, intensity = 1 }) {
       }
     }
 
+    const draw = () => {
+      resize()
+      gl.uniform2f(uRes, canvas.width, canvas.height)
+      gl.uniform1f(uTime, clock)
+      gl.uniform1f(uAmp, smooth)
+      gl.uniform1f(uIntensity, intensity)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+
     const render = () => {
       frame = requestAnimationFrame(render)
+      const now = performance.now()
+      const delta = Math.min(0.05, (now - last) / 1000)
+      last = now
       if (document.hidden) return
-      resize()
 
       const analyser = analyserRef?.current
       let target = 0
@@ -118,17 +163,15 @@ export default function VoiceField({ analyserRef, active, intensity = 1 }) {
         for (let index = 0; index < 40; index += 1) sum += data[index] || 0
         target = Math.min(1, sum / 40 / 190)
       }
-      smooth += (target - smooth) * 0.08
+      smooth += (target - smooth) * 0.06
 
-      gl.uniform2f(uRes, canvas.width, canvas.height)
-      gl.uniform1f(uTime, (performance.now() - started) / 1000)
-      gl.uniform1f(uAmp, smooth)
-      gl.uniform1f(uIntensity, intensity)
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      // reduced motion freezes the surface: it stays, it just stops moving
+      if (!reduceMotion.matches) clock += delta
+
+      draw()
     }
 
+    draw()
     render()
     return () => cancelAnimationFrame(frame)
   }, [analyserRef, intensity])
@@ -137,7 +180,7 @@ export default function VoiceField({ analyserRef, active, intensity = 1 }) {
     <canvas
       ref={canvasRef}
       className="pointer-events-none absolute inset-0 h-full w-full"
-      style={{ opacity: 'var(--field-opacity, 0.85)' }}
+      style={{ opacity: 'var(--field-opacity, 1)' }}
       aria-hidden="true"
     />
   )

@@ -44,10 +44,11 @@ No "Speak", no "Parler", no translated line under it.
 ## Backdrop
 
 A full-screen WebGL shader (`VoiceField`) is the site's backdrop, mounted from first paint:
-sound rings radiate from the mic, compressed by perspective and breathing slowly. While you
-record, the analyser feeds the rings' amplitude, so the same field reacts instead of being
-swapped out. It stays behind every screen, in both themes, at a lower intensity in light mode.
-Grain and a soft glow sit on top of it.
+a calm, undulating surface seen from above, in two depth layers that drift at different
+speeds. Depth and slow life only — no rings, no radial expansion, no zoom, nothing moving
+toward the viewer — at very low contrast, quietest behind the reading column. While you
+record, the surface's amplitude lifts slightly; it never changes character. `prefers-reduced-
+motion` freezes it.
 
 ## Hand-drawn layer
 
